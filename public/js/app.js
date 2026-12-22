@@ -233,6 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initCounters();
     initContactForm();
     initCelebrationBackground();
+    initTrialAuth();
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -240,6 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
             closePayment();
             closeProductModal();
             closeOrdersModal();
+            closeTrialAuthModal();
         }
     });
 });
@@ -1544,6 +1546,203 @@ function closeOrdersModal() {
     document.getElementById('ordersOverlay')?.classList.remove('open');
     document.getElementById('ordersModal')?.classList.remove('open');
     document.body.style.overflow = '';
+}
+
+// ===== 🧪 TRIAL-MODE MOBILE OTP AUTH =====
+// Set to false and wire Firebase Phone Auth (Blaze) or Twilio backend for real SMS delivery.
+const TRIAL_OTP_MODE = true;
+const TRIAL_USER_KEY = 'jdd_trial_user_v1';
+let trialResendTimerId = null;
+
+function getTrialUser() {
+    return readStorage(TRIAL_USER_KEY, null);
+}
+
+function initTrialAuth() {
+    updateTrialNavUI();
+
+    const phoneInput = document.getElementById('trialPhoneInput');
+    phoneInput?.addEventListener('input', (e) => {
+        e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+        const err = document.getElementById('trialPhoneError');
+        if (err) err.textContent = '';
+    });
+    phoneInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') sendTrialOTP();
+    });
+
+    const digits = [...document.querySelectorAll('.trial-otp-digit')];
+    digits.forEach((input, idx) => {
+        input.addEventListener('input', (e) => {
+            const val = e.target.value.replace(/\D/g, '').slice(0, 1);
+            e.target.value = val;
+            if (val && idx < digits.length - 1) digits[idx + 1].focus();
+            updateTrialVerifyBtn();
+            const err = document.getElementById('trialOtpError');
+            if (err) err.textContent = '';
+        });
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !input.value && idx > 0) {
+                digits[idx - 1].focus();
+                digits[idx - 1].value = '';
+                updateTrialVerifyBtn();
+            } else if (e.key === 'Enter' && !document.getElementById('trialVerifyOtpBtn')?.disabled) {
+                verifyTrialOTP();
+            }
+        });
+        input.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+            pasted.split('').forEach((ch, i) => {
+                if (digits[i]) digits[i].value = ch;
+            });
+            if (pasted.length > 0) digits[Math.min(pasted.length, 5)].focus();
+            updateTrialVerifyBtn();
+        });
+    });
+}
+
+function updateTrialNavUI() {
+    const user = getTrialUser();
+    const btn = document.getElementById('authNavBtn');
+    const label = document.getElementById('authNavLabel');
+    const custPhone = document.getElementById('custPhone');
+    if (user && user.phone) {
+        if (btn) btn.classList.add('signed-in');
+        if (label) label.textContent = user.phone.slice(-4);
+        if (custPhone && !custPhone.value) custPhone.value = user.phone;
+    } else {
+        if (btn) btn.classList.remove('signed-in');
+        if (label) label.textContent = 'Login';
+    }
+}
+
+function openTrialAuthModal() {
+    const user = getTrialUser();
+    if (user && user.phone) {
+        showTrialStep('profile');
+        const profilePhone = document.getElementById('trialProfilePhone');
+        if (profilePhone) profilePhone.textContent = '+91 ' + user.phone;
+    } else {
+        showTrialStep('phone');
+        setTimeout(() => document.getElementById('trialPhoneInput')?.focus(), 180);
+    }
+    document.getElementById('trialAuthOverlay')?.classList.add('open');
+    document.getElementById('trialAuthModal')?.classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeTrialAuthModal() {
+    document.getElementById('trialAuthOverlay')?.classList.remove('open');
+    document.getElementById('trialAuthModal')?.classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+function showTrialStep(step) {
+    const phoneEl = document.getElementById('trialAuthStepPhone');
+    const otpEl = document.getElementById('trialAuthStepOtp');
+    const profileEl = document.getElementById('trialAuthStepProfile');
+    if (phoneEl) phoneEl.style.display = step === 'phone' ? 'flex' : 'none';
+    if (otpEl) otpEl.style.display = step === 'otp' ? 'flex' : 'none';
+    if (profileEl) profileEl.style.display = step === 'profile' ? 'flex' : 'none';
+}
+
+function backToTrialPhone() {
+    clearInterval(trialResendTimerId);
+    showTrialStep('phone');
+}
+
+function sendTrialOTP(isResend = false) {
+    if (!TRIAL_OTP_MODE) {
+        const err = document.getElementById('trialPhoneError');
+        if (err) err.textContent = 'Production SMS provider is not configured.';
+        return;
+    }
+
+    const phone = (document.getElementById('trialPhoneInput')?.value || '').replace(/\D/g, '');
+    const errEl = document.getElementById('trialPhoneError');
+    if (phone.length !== 10) {
+        if (errEl) errEl.textContent = 'Please enter a valid 10-digit Indian mobile number.';
+        return;
+    }
+    if (errEl) errEl.textContent = '';
+
+    // Generate temporary 6-digit trial OTP (expires in 5 minutes; no real SMS sent)
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const record = { phone, code, expiresAt: Date.now() + 5 * 60 * 1000 };
+    try { sessionStorage.setItem('jdd_trial_otp_pending', JSON.stringify(record)); } catch { /* ignore */ }
+
+    const codeDisplay = document.getElementById('trialOtpCodeDisplay');
+    const phoneDisplay = document.getElementById('trialOtpPhoneDisplay');
+    if (codeDisplay) codeDisplay.textContent = code;
+    if (phoneDisplay) phoneDisplay.textContent = '+91 ' + phone;
+
+    document.querySelectorAll('.trial-otp-digit').forEach(d => { d.value = ''; });
+    const otpErr = document.getElementById('trialOtpError');
+    if (otpErr) otpErr.textContent = '';
+    updateTrialVerifyBtn();
+    showTrialStep('otp');
+    startTrialResendTimer(30);
+    showToast(isResend ? `New trial OTP generated: ${code}` : `Trial OTP ready (no SMS sent): ${code}`);
+    setTimeout(() => document.querySelector('.trial-otp-digit[data-idx="0"]')?.focus(), 180);
+}
+
+function startTrialResendTimer(seconds) {
+    clearInterval(trialResendTimerId);
+    let left = seconds;
+    const btn = document.getElementById('trialResendBtn');
+    if (!btn) return;
+    btn.disabled = true;
+    btn.textContent = `Resend in ${left}s`;
+    trialResendTimerId = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+            clearInterval(trialResendTimerId);
+            btn.disabled = false;
+            btn.textContent = 'Resend Trial OTP';
+        } else {
+            btn.textContent = `Resend in ${left}s`;
+        }
+    }, 1000);
+}
+
+function updateTrialVerifyBtn() {
+    const digits = [...document.querySelectorAll('.trial-otp-digit')];
+    const ready = digits.length === 6 && digits.every(d => d.value.length === 1);
+    const btn = document.getElementById('trialVerifyOtpBtn');
+    if (btn) btn.disabled = !ready;
+}
+
+function verifyTrialOTP() {
+    const entered = [...document.querySelectorAll('.trial-otp-digit')].map(d => d.value).join('');
+    const errEl = document.getElementById('trialOtpError');
+    let pending = null;
+    try { pending = JSON.parse(sessionStorage.getItem('jdd_trial_otp_pending') || 'null'); } catch { pending = null; }
+
+    if (!pending || Date.now() > pending.expiresAt) {
+        if (errEl) errEl.textContent = 'Trial OTP expired. Tap Resend Trial OTP.';
+        return;
+    }
+    if (entered !== pending.code) {
+        if (errEl) errEl.textContent = 'Incorrect code. Enter the 6-digit trial code shown above.';
+        return;
+    }
+
+    clearInterval(trialResendTimerId);
+    try { sessionStorage.removeItem('jdd_trial_otp_pending'); } catch { /* ignore */ }
+    writeStorage(TRIAL_USER_KEY, { phone: pending.phone, trial: true, verifiedAt: Date.now() });
+    updateTrialNavUI();
+    closeTrialAuthModal();
+    showToast(`Verified +91 ${pending.phone} (Trial Mode) ✅`);
+}
+
+function signOutTrialUser() {
+    try { localStorage.removeItem(TRIAL_USER_KEY); } catch { /* ignore */ }
+    updateTrialNavUI();
+    showTrialStep('phone');
+    const phoneInput = document.getElementById('trialPhoneInput');
+    if (phoneInput) phoneInput.value = '';
+    showToast('Signed out of trial session');
 }
 
 // Initialize PIN inputs on DOM ready

@@ -66,6 +66,10 @@
             <button class="search-clear" id="searchClear">&times;</button>
           </div>
         </div>
+        <button class="auth-nav-btn" id="authNavBtn" type="button" onclick="openTrialAuthModal()" aria-label="Login with Trial OTP">
+          <span class="auth-nav-icon">👤</span>
+          <span class="auth-nav-label" id="authNavLabel">Login</span>
+        </button>
         <button class="cart-toggle" id="cartToggle" aria-label="Open Cart">
           <span class="cart-icon">🛒</span>
           <span class="cart-badge" id="cartBadge">0</span>
@@ -780,6 +784,77 @@
       <button class="payment-close" onclick="closeOrdersModal()" aria-label="Close">&times;</button>
     </div>
     <div class="payment-body" id="ordersListBody"></div>
+  </div>
+
+  <!-- ===== TRIAL-MODE MOBILE OTP LOGIN MODAL ===== -->
+  <div class="modal-overlay" id="trialAuthOverlay" onclick="closeTrialAuthModal()"></div>
+  <div class="info-modal trial-auth-modal" id="trialAuthModal" role="dialog" aria-modal="true" aria-labelledby="trialAuthTitle">
+    <button class="payment-close modal-close-abs" onclick="closeTrialAuthModal()" aria-label="Close">&times;</button>
+    <div class="trial-auth-inner">
+      <div class="trial-auth-header">
+        <span class="trial-auth-logo">🎂</span>
+        <h3 id="trialAuthTitle">Jai Dav Dharthu</h3>
+        <p class="trial-auth-sub">100% Eggless · Freshly Baked with Love</p>
+        <div class="trial-mode-pill">🧪 Trial Mode Only — No SMS Charge / No Billing</div>
+      </div>
+
+      <!-- Step 1: Mobile Number -->
+      <div id="trialAuthStepPhone" class="trial-auth-step">
+        <label class="control-label" for="trialPhoneInput">Mobile Number (India +91)</label>
+        <div class="trial-phone-group">
+          <span class="trial-country">🇮🇳 +91</span>
+          <input type="tel" id="trialPhoneInput" class="trial-phone-input" maxlength="10" inputmode="numeric"
+            placeholder="e.g. 8988221818" autocomplete="tel">
+        </div>
+        <div class="trial-auth-error" id="trialPhoneError"></div>
+        <button type="button" class="btn btn-primary btn-block" id="trialSendOtpBtn" onclick="sendTrialOTP()">
+          Generate Trial OTP →
+        </button>
+        <p class="trial-auth-note">
+          Trial verification generates a temporary 6-digit code <strong>on screen</strong> (no real SMS sent).
+          For production SMS, enable Firebase Blaze billing or configure Twilio.
+        </p>
+        <button type="button" class="btn btn-outline btn-block trial-guest-btn" onclick="closeTrialAuthModal()">
+          Browse as Guest →
+        </button>
+      </div>
+
+      <!-- Step 2: Verify 6-Digit Trial OTP -->
+      <div id="trialAuthStepOtp" class="trial-auth-step" style="display:none;">
+        <div class="trial-otp-banner">
+          <div class="trial-otp-banner-label">🧪 Your Trial Verification Code (expires in 5 min)</div>
+          <div class="trial-otp-code-display" id="trialOtpCodeDisplay">------</div>
+          <div class="trial-otp-banner-sub">Enter this code below for <strong id="trialOtpPhoneDisplay">+91</strong></div>
+        </div>
+        <div class="trial-otp-inputs" id="trialOtpInputs">
+          <input type="text" class="trial-otp-digit" maxlength="1" inputmode="numeric" data-idx="0" aria-label="OTP digit 1">
+          <input type="text" class="trial-otp-digit" maxlength="1" inputmode="numeric" data-idx="1" aria-label="OTP digit 2">
+          <input type="text" class="trial-otp-digit" maxlength="1" inputmode="numeric" data-idx="2" aria-label="OTP digit 3">
+          <input type="text" class="trial-otp-digit" maxlength="1" inputmode="numeric" data-idx="3" aria-label="OTP digit 4">
+          <input type="text" class="trial-otp-digit" maxlength="1" inputmode="numeric" data-idx="4" aria-label="OTP digit 5">
+          <input type="text" class="trial-otp-digit" maxlength="1" inputmode="numeric" data-idx="5" aria-label="OTP digit 6">
+        </div>
+        <div class="trial-auth-error" id="trialOtpError"></div>
+        <button type="button" class="btn btn-primary btn-block" id="trialVerifyOtpBtn" onclick="verifyTrialOTP()" disabled>
+          Verify & Continue →
+        </button>
+        <div class="trial-otp-links">
+          <button type="button" class="trial-link-btn" onclick="backToTrialPhone()">← Change Number</button>
+          <button type="button" class="trial-link-btn" id="trialResendBtn" onclick="sendTrialOTP(true)" disabled>Resend in 30s</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Signed-In Profile -->
+      <div id="trialAuthStepProfile" class="trial-auth-step" style="display:none;">
+        <div class="trial-profile-card">
+          <div class="trial-profile-badge">✅ Verified (Trial Session)</div>
+          <div class="trial-profile-phone" id="trialProfilePhone">+91</div>
+          <p class="trial-profile-meta">Your mobile number auto-fills at checkout and WhatsApp order receipts.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" onclick="closeTrialAuthModal()">Continue Shopping 🛍️</button>
+        <button type="button" class="btn btn-outline btn-block trial-guest-btn" onclick="signOutTrialUser()">Sign Out</button>
+      </div>
+    </div>
   </div>
 
   <script src="js/app.js"></script>
