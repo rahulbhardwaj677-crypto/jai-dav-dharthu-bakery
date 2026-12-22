@@ -1466,7 +1466,7 @@ ul {
 
 .specials-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: 24px;
 }
 
@@ -3264,10 +3264,6 @@ ul {
 }
 
 /* Single-line navbar polish on desktop */
-.nav-brand,
-.brand-text,
-.brand-name,
-.brand-tagline,
 .nav-link {
     white-space: nowrap;
 }
@@ -3277,4 +3273,77 @@ ul {
 .nav-link {
     padding: 8px 12px;
     font-size: 13.5px;
+}
+@media (min-width: 769px) {
+    .nav-brand,
+    .brand-text,
+    .brand-name,
+    .brand-tagline {
+        white-space: nowrap;
+    }
+}
+@media (max-width: 768px) {
+    .nav-container {
+        padding: 0 14px;
+        gap: 8px;
+    }
+    .nav-brand {
+        min-width: 0;
+        flex: 1 1 auto;
+        overflow: hidden;
+    }
+    .brand-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+    .brand-name {
+        font-size: 16px;
+        line-height: 1.15;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .brand-tagline {
+        font-size: 10px;
+        line-height: 1.1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .nav-actions {
+        flex-shrink: 0;
+        gap: 6px;
+    }
+    .specials-grid {
+        grid-template-columns: 1fr;
+    }
+    .filter-actions {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .menu-inline-search,
+    .filter-sort {
+        flex: 1 1 130px;
+        min-width: 0;
+        width: auto;
+    }
+    .hero-badge-row {
+        justify-content: center;
+    }
+}
+
+/* Specials button single-line & spacing polish */
+.special-card-meta {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+.special-card-meta .add-to-cart-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.cake-visual {
+    min-height: 195px;
+    justify-content: flex-start;
 }

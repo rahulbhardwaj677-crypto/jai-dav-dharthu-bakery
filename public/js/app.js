@@ -40,8 +40,8 @@ const IMAGES = {
     croissant: 'https://images.unsplash.com/photo-1530610476181-d83430b64dcd?w=600&h=400&fit=crop',
     pain_chocolat: 'https://images.unsplash.com/photo-1530610476181-d83430b64dcd?w=600&h=400&fit=crop&q=80',
     danish: 'https://images.unsplash.com/photo-1509365390695-33aee754301f?w=600&h=400&fit=crop',
-    eclair: 'https://images.unsplash.com/photo-1525059696034-4967a8e1dca2?w=600&h=400&fit=crop',
-    puff_pastry: 'https://images.unsplash.com/photo-1612203985729-70726954388c?w=600&h=400&fit=crop',
+    eclair: 'https://images.unsplash.com/photo-1509365390695-33aee754301f?w=600&h=400&fit=crop&q=85',
+    puff_pastry: 'https://images.unsplash.com/photo-1530610476181-d83430b64dcd?w=600&h=400&fit=crop&q=85',
 
     // Cupcakes
     vanilla_cupcake: 'https://images.unsplash.com/photo-1614707267537-b85aaf00c4b7?w=600&h=400&fit=crop',
@@ -942,7 +942,7 @@ function initCakeBuilder() {
         }
 
         visual.innerHTML = tiersHTML;
-        visual.insertBefore(topperEl, visual.firstChild);
+        visual.appendChild(topperEl);
         topperEl.textContent = topper;
 
         const price = basePrice + (tiers - 1) * 800 +
