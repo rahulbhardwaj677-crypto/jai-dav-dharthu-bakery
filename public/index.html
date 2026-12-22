@@ -9,6 +9,8 @@
     content="Jai Dav Dharthu Bakery — Premium 100% eggless cakes, pastries, breads & cookies. Custom birthday cakes, fresh daily. Near School Bazar, Sianj. Order now!">
   <meta name="keywords" content="eggless bakery, birthday cake, custom cake, Sianj bakery, Jai Dav Dharthu">
   <meta name="theme-color" content="#E84393">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%82%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -46,6 +48,7 @@
         <li><a href="#specials" class="nav-link">Specials</a></li>
         <li><a href="#about" class="nav-link">About</a></li>
         <li><a href="#contact" class="nav-link">Contact</a></li>
+        <li><a href="#" class="nav-link" onclick="openOrdersModal(event)">📦 Orders</a></li>
         <li><a href="#" class="nav-link pay-online-link" onclick="openPaymentFromNav(event)">💳 Pay Online</a></li>
       </ul>
       <div class="nav-actions">
@@ -83,9 +86,15 @@
     </div>
     <div class="container hero-container">
       <div class="hero-content">
-        <div class="hero-badge">
-          <span class="badge-dot"></span>
-          100% Eggless · Fresh Daily
+        <div class="hero-badge-row">
+          <div class="hero-badge">
+            <span class="badge-dot"></span>
+            100% Eggless · Fresh Daily
+          </div>
+          <div class="store-status-badge" id="storeStatusBadge">
+            <span class="status-dot"></span>
+            <span id="storeStatusText">Checking hours...</span>
+          </div>
         </div>
         <h1 class="hero-title">
           Freshly Baked<br>
@@ -153,10 +162,14 @@
       <!-- Filter Bar -->
       <div class="menu-filter-bar" id="menuFilterBar">
         <div class="filter-info">
-          <span class="filter-count" id="filterCount">28 items</span>
+          <span class="filter-count" id="filterCount">45 items</span>
           <span class="filter-category-name" id="filterCatName">All Items</span>
+          <button class="fav-filter-btn" id="favFilterBtn" type="button" onclick="toggleFavoritesFilter()">
+            ♥ Favorites <span id="favFilterCount">(0)</span>
+          </button>
         </div>
         <div class="filter-actions">
+          <input type="text" class="menu-inline-search" id="menuInlineSearch" placeholder="Filter menu..." aria-label="Filter menu items">
           <select class="filter-sort" id="filterSort">
             <option value="default">Sort: Default</option>
             <option value="price-low">Price: Low to High</option>
@@ -317,7 +330,7 @@
           <div class="gallery-grid">
             <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=400&fit=crop"
               alt="Chocolate Cake" class="gallery-img gi-1" loading="lazy">
-            <img src="https://images.unsplash.com/photo-1555507036-ab1f4038024a?w=400&h=300&fit=crop"
+            <img src="https://images.unsplash.com/photo-1530610476181-d83430b64dcd?w=400&h=300&fit=crop"
               alt="Fresh Croissants" class="gallery-img gi-2" loading="lazy">
             <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&h=300&fit=crop"
               alt="Artisan Bread" class="gallery-img gi-3" loading="lazy">
@@ -325,6 +338,45 @@
               class="gallery-img gi-4" loading="lazy">
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customer Reviews & Event Catering -->
+  <section class="reviews-section" id="reviews">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">Customer Love</span>
+        <h2 class="section-title">What Sianj <span class="text-accent">Says</span></h2>
+        <p class="section-subtitle">4.9 / 5 average rating from happy families & celebration hosts</p>
+      </div>
+      <div class="reviews-grid">
+        <article class="review-card reveal">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Ordered a 2-tier Chocolate Truffle birthday cake — super fresh, moist, and 100% eggless. Everyone asked where it was from!"</p>
+          <div class="review-author"><strong>Priya Sharma</strong><span>Birthday Order · Sianj</span></div>
+        </article>
+        <article class="review-card reveal">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Best croissants and paneer pizza near School Bazar. Quick WhatsApp ordering and always warm when picked up."</p>
+          <div class="review-author"><strong>Ankit Verma</strong><span>Regular Customer</span></div>
+        </article>
+        <article class="review-card reveal">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"We booked 40 cupcake boxes for a school function. Beautifully packed, right on time, and affordable bulk pricing."</p>
+          <div class="review-author"><strong>Sunita Thakur</strong><span>Bulk Event Order</span></div>
+        </article>
+      </div>
+      <div class="catering-banner reveal">
+        <div class="catering-banner-copy">
+          <span class="catering-tag">🎉 Weddings · Birthdays · Bulk Orders</span>
+          <h3>Planning a Celebration in Sianj?</h3>
+          <p>Custom tiered cakes, return-gift cupcake boxes, and party snack combos — get a custom quote on WhatsApp in minutes.</p>
+        </div>
+        <a href="https://wa.me/918988221818?text=Hi!%20I%20would%20like%20a%20bulk%20%2F%20custom%20event%20quote%20from%20Jai%20Dav%20Dharthu%20Bakery."
+          target="_blank" rel="noopener" class="btn btn-primary btn-lg">
+          Get Event Quote →
+        </a>
       </div>
     </div>
   </section>
@@ -396,8 +448,10 @@
           <a href="#home">Home</a>
           <a href="#menu">Menu</a>
           <a href="#cake-builder">Cake Builder</a>
+          <a href="#reviews">Reviews</a>
           <a href="#about">About</a>
           <a href="#contact">Contact</a>
+          <a href="#" onclick="openOrdersModal(event)">My Orders</a>
         </div>
         <div class="footer-bottom">
           <p>&copy; 2026 Jai Dav Dharthu Bakery. Made with ❤️ in Sianj</p>
@@ -411,7 +465,10 @@
   <aside class="cart-sidebar" id="cartSidebar">
     <div class="cart-header">
       <h3>🛒 Your Cart</h3>
-      <button class="cart-close" id="cartClose">&times;</button>
+      <div class="cart-header-actions">
+        <button class="cart-clear-btn" id="cartClearBtn" type="button" onclick="clearCart()" style="display:none;">Clear</button>
+        <button class="cart-close" id="cartClose">&times;</button>
+      </div>
     </div>
     <div class="cart-items" id="cartItems">
       <div class="cart-empty" id="cartEmpty">
@@ -421,6 +478,15 @@
       </div>
     </div>
     <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div class="promo-box">
+        <input type="text" class="promo-input" id="promoInput" placeholder="Coupon (FIRST10 / SWEET15 / PARTY20)" autocomplete="off">
+        <button class="promo-apply-btn" type="button" onclick="applyPromoCode()">Apply</button>
+      </div>
+      <div class="promo-status" id="promoStatus"></div>
+      <div class="cart-subtotal-row" id="cartDiscountRow" style="display:none;">
+        <span>Discount (<span id="cartPromoLabel"></span>)</span>
+        <span class="discount-amount" id="cartDiscount">−₹0</span>
+      </div>
       <div class="cart-total">
         <span>Total</span>
         <span class="total-amount" id="cartTotal">₹0</span>
@@ -428,6 +494,9 @@
       <button class="btn btn-primary btn-block" id="checkoutBtn" onclick="openPaymentGateway()">
         Proceed to Checkout 🎉
       </button>
+      <a class="btn btn-outline btn-block btn-whatsapp-cart" id="cartWhatsappBtn" href="#" target="_blank" rel="noopener">
+        Order via WhatsApp
+      </a>
     </div>
   </aside>
 
@@ -457,17 +526,37 @@
       </div>
       <div class="payment-body">
         <div class="order-items-list" id="orderItemsList"></div>
+        <div class="fulfillment-box">
+          <div class="fulfillment-toggle">
+            <button type="button" class="fulfill-btn active" data-mode="delivery" onclick="setFulfillmentMode('delivery')">🚚 Home Delivery</button>
+            <button type="button" class="fulfill-btn" data-mode="pickup" onclick="setFulfillmentMode('pickup')">🏪 Store Pickup</button>
+          </div>
+          <div class="checkout-fields-grid">
+            <input type="text" class="form-input checkout-input" id="custName" placeholder="Full Name" maxlength="60">
+            <input type="tel" class="form-input checkout-input" id="custPhone" placeholder="Mobile Number" maxlength="15">
+            <input type="date" class="form-input checkout-input" id="orderDate" aria-label="Preferred Date">
+            <select class="form-input checkout-input" id="orderSlot" aria-label="Preferred Time Slot">
+              <option value="09:00 AM - 11:00 AM">9:00 AM – 11:00 AM</option>
+              <option value="11:00 AM - 02:00 PM" selected>11:00 AM – 2:00 PM</option>
+              <option value="02:00 PM - 05:00 PM">2:00 PM – 5:00 PM</option>
+              <option value="05:00 PM - 08:00 PM">5:00 PM – 8:00 PM</option>
+            </select>
+          </div>
+          <input type="text" class="form-input checkout-input" id="custAddress" placeholder="Delivery Address (Near School Bazar, Sianj...)" maxlength="140">
+          <input type="text" class="form-input checkout-input" id="orderNotes" placeholder="Special instructions (e.g. include candles, less sweet)" maxlength="120">
+        </div>
         <div class="order-summary-totals">
           <div class="summary-row"><span>Subtotal</span><span id="summarySubtotal">₹0</span></div>
-          <div class="summary-row"><span>Delivery Fee</span><span class="free-tag">FREE</span></div>
+          <div class="summary-row" id="summaryDiscountRow" style="display:none;"><span>Discount (<span id="summaryPromoLabel"></span>)</span><span class="discount-amount" id="summaryDiscount">−₹0</span></div>
+          <div class="summary-row"><span>Delivery Fee</span><span class="free-tag" id="summaryDeliveryFee">FREE</span></div>
           <div class="summary-row"><span>GST (5%)</span><span id="summaryGst">₹0</span></div>
           <div class="summary-row total-row"><span>Total</span><span id="summaryTotal">₹0</span></div>
         </div>
         <div class="delivery-info-box">
           <span class="delivery-icon">🚚</span>
           <div>
-            <strong>Free Delivery</strong>
-            <p>On all orders above ₹299</p>
+            <strong id="deliveryNoteTitle">Free Delivery</strong>
+            <p id="deliveryNoteText">On all orders above ₹299 (or free Store Pickup)</p>
           </div>
         </div>
       </div>
@@ -638,15 +727,59 @@
             <span class="txn-status-badge">✅ Success</span>
           </div>
         </div>
+        <div class="tracker-stepper">
+          <div class="tracker-step done"><span>1</span>Received</div>
+          <div class="tracker-step active"><span>2</span>Baking</div>
+          <div class="tracker-step"><span>3</span>Packed</div>
+          <div class="tracker-step"><span>4</span>Ready</div>
+        </div>
         <div class="success-message">
           <span>🎂</span>
-          <p>Your order is being prepared! You'll receive a WhatsApp confirmation shortly.</p>
+          <p>Demo payment recorded! Click below to send this full order receipt on WhatsApp for live confirmation.</p>
         </div>
       </div>
-      <div class="payment-footer">
-        <button class="btn btn-primary btn-block" onclick="closePaymentAndReset()">Done — Continue Shopping 🛍️</button>
+      <div class="payment-footer payment-footer-stack">
+        <a class="btn btn-primary btn-block" id="successWhatsappBtn" href="#" target="_blank" rel="noopener">Send Order on WhatsApp</a>
+        <button class="btn btn-outline btn-block" onclick="closePaymentAndReset()">Done — Continue Shopping 🛍️</button>
       </div>
     </div>
+  </div>
+
+  <!-- ===== PRODUCT QUICK-VIEW & WEIGHT SELECTOR MODAL ===== -->
+  <div class="modal-overlay" id="productOverlay" onclick="closeProductModal()"></div>
+  <div class="info-modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+    <button class="payment-close modal-close-abs" onclick="closeProductModal()" aria-label="Close">&times;</button>
+    <div class="pv-layout">
+      <img src="" alt="" id="pvImg" class="pv-img">
+      <div class="pv-body">
+        <span class="pv-tag" id="pvTag">🥚 100% Eggless</span>
+        <h3 id="pvTitle">Product Name</h3>
+        <p id="pvDesc" class="pv-desc"></p>
+        <div id="pvWeightWrap" class="pv-weight-wrap" style="display:none;">
+          <label class="control-label">Select Weight</label>
+          <div class="pv-weight-options">
+            <button type="button" class="pv-w-btn" data-mult="0.6" data-label="0.5 kg">0.5 kg</button>
+            <button type="button" class="pv-w-btn active" data-mult="1" data-label="1 kg">1 kg</button>
+            <button type="button" class="pv-w-btn" data-mult="1.85" data-label="2 kg">2 kg</button>
+          </div>
+          <p class="pv-serves" id="pvServes">Serves approx. 8–10 guests</p>
+        </div>
+        <div class="pv-price-row">
+          <span class="pv-price" id="pvPrice">₹0</span>
+          <button type="button" class="btn btn-primary" id="pvAddBtn">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ORDER HISTORY & TRACKER MODAL ===== -->
+  <div class="modal-overlay" id="ordersOverlay" onclick="closeOrdersModal()"></div>
+  <div class="info-modal orders-modal" id="ordersModal" role="dialog" aria-modal="true" aria-labelledby="ordersTitle">
+    <div class="payment-header">
+      <h3 id="ordersTitle">📦 My Orders & Live Tracker</h3>
+      <button class="payment-close" onclick="closeOrdersModal()" aria-label="Close">&times;</button>
+    </div>
+    <div class="payment-body" id="ordersListBody"></div>
   </div>
 
   <script src="js/app.js"></script>

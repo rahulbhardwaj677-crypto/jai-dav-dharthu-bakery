@@ -109,6 +109,8 @@ def calculate():
             "answer": response.text,
             "prompt": prompt
         })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 from PIL import ImageGrab
 import io
@@ -162,6 +164,9 @@ def vision_audit():
             "thought": getattr(response, 'thought_summary', "Analyzing visual pixels..."),
             "answer": response.text
         })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
 @app.route('/api/analytics', methods=['POST'])
 def log_analytics():
     try:

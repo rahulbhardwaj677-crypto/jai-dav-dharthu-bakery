@@ -30,11 +30,11 @@ const IMAGES = {
     black_forest_cake: 'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=600&h=400&fit=crop',
 
     // Breads
-    sourdough: 'https://images.unsplash.com/photo-1585478259715-876acc5be8eb?w=600&h=400&fit=crop',
-    multigrain: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&h=400&fit=crop',
+    sourdough: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&h=400&fit=crop',
+    multigrain: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&h=400&fit=crop&q=85',
     focaccia: 'https://images.unsplash.com/photo-1573140247632-f8fd74997d5c?w=600&h=400&fit=crop',
-    baguette: 'https://images.unsplash.com/photo-1549931319-a545753467c8?w=600&h=400&fit=crop',
-    ciabatta: 'https://images.unsplash.com/photo-1586444248871-36f9035170f8?w=600&h=400&fit=crop',
+    baguette: 'https://images.unsplash.com/photo-1573140247632-f8fd74997d5c?w=600&h=400&fit=crop&q=80',
+    ciabatta: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&h=400&fit=crop&q=75',
 
     // Pastries
     croissant: 'https://images.unsplash.com/photo-1530610476181-d83430b64dcd?w=600&h=400&fit=crop',
@@ -55,13 +55,13 @@ const IMAGES = {
     biscotti: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600&h=400&fit=crop',
     oatmeal_cookie: 'https://images.unsplash.com/photo-1590080875515-8a3a8dc5735e?w=600&h=400&fit=crop',
     macaron: 'https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=600&h=400&fit=crop',
-    shortbread: 'https://images.unsplash.com/photo-1558303926-80e3270ee3fd?w=600&h=400&fit=crop',
+    shortbread: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600&h=400&fit=crop&q=80',
 
     // Muffins
     blueberry_muffin: 'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=600&h=400&fit=crop',
-    chocolate_muffin: 'https://images.unsplash.com/photo-1604882737321-e13d7ead0e42?w=600&h=400&fit=crop',
+    chocolate_muffin: 'https://images.unsplash.com/photo-1576618148400-f54bed99fcfd?w=600&h=400&fit=crop&q=80',
     banana_muffin: 'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=600&h=400&fit=crop&q=80',
-    cranberry_muffin: 'https://images.unsplash.com/photo-1558401391-7899bfff5a6e?w=600&h=400&fit=crop',
+    cranberry_muffin: 'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=600&h=400&fit=crop&q=75',
 
     // Pizza
     margherita_pizza: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600&h=400&fit=crop',
@@ -126,7 +126,7 @@ const MENU_ITEMS = [
     // MUFFINS
     { id: 'm1', name: 'Blueberry Muffin', image: IMAGES.blueberry_muffin, category: 'muffin', flavor: 'Blueberry', price: 40, badge: 'popular', desc: 'Fluffy muffin bursting with fresh blueberries and a crumble topping.' },
     { id: 'm2', name: 'Double Chocolate Muffin', image: IMAGES.chocolate_muffin, category: 'muffin', flavor: 'Chocolate', price: 45, badge: 'bestseller', desc: 'Rich chocolate muffin loaded with chocolate chips. Pure indulgence.' },
-    { id: 'm3', name: 'Banana Walnut Muffin', image: IMAGES.cranberry_muffin, category: 'muffin', flavor: 'Banana', price: 40, badge: '', desc: 'Moist banana muffin with crunchy walnuts and a hint of cinnamon.' },
+    { id: 'm3', name: 'Banana Walnut Muffin', image: IMAGES.banana_muffin, category: 'muffin', flavor: 'Banana', price: 40, badge: '', desc: 'Moist banana muffin with crunchy walnuts and a hint of cinnamon.' },
     { id: 'm4', name: 'Cranberry Orange Muffin', image: IMAGES.cranberry_muffin, category: 'muffin', flavor: 'Cranberry', price: 45, badge: 'new', desc: 'Tart cranberry muffin with bright orange zest and sugar glaze.' },
 
     // PIZZA
@@ -171,31 +171,77 @@ const SPECIALS = [
     { id: 's4', name: 'Cookie Jar Collection', image: IMAGES.choco_cookie, price: 150, originalPrice: 200, desc: 'Mixed cookie jar with 10 assorted premium cookies.', tag: '⭐ Best Value' },
 ];
 
+// ===== PROMO CODES =====
+const PROMO_CODES = {
+    FIRST10: { pct: 0.10, min: 0, label: '10% off first order' },
+    SWEET15: { pct: 0.15, min: 500, label: '15% off orders ₹500+' },
+    PARTY20: { pct: 0.20, min: 1000, label: '20% off orders ₹1,000+' },
+};
+
+const STORAGE_KEYS = {
+    cart: 'jdd_bakery_cart_v1',
+    favorites: 'jdd_bakery_favorites_v1',
+    orders: 'jdd_bakery_orders_v1',
+    promo: 'jdd_bakery_promo_v1',
+};
+
+function readStorage(key, fallback) {
+    try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+function writeStorage(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore quota */ }
+}
+
 // ===== STATE =====
-let cart = [];
+let cart = readStorage(STORAGE_KEYS.cart, []);
+let favorites = readStorage(STORAGE_KEYS.favorites, []);
+let orderHistory = readStorage(STORAGE_KEYS.orders, []);
+let activePromo = readStorage(STORAGE_KEYS.promo, '');
 let activeCategory = 'all';
 let activeFlavor = 'all';
+let favoritesOnly = false;
+let inlineMenuQuery = '';
 let sortMode = 'default';
 let searchQuery = '';
+let fulfillmentMode = 'delivery';
 
 // ===== DOM READY =====
 document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
         document.getElementById('preloader')?.classList.add('hidden');
-    }, 1500);
+    }, 600);
 
+    initStoreStatus();
     initNavigation();
     initSearch();
     renderCategoryShowcase();
     initFilterSort();
+    updateFavFilterUI();
     renderMenu();
     renderSpecials();
     initCakeBuilder();
     initCart();
+    updateCartUI();
+    initOrderDateDefault();
     initScrollReveal();
     initCounters();
     initContactForm();
     initCelebrationBackground();
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeCart();
+            closePayment();
+            closeProductModal();
+            closeOrdersModal();
+        }
+    });
 });
 
 // ===== NAVIGATION =====
@@ -313,10 +359,30 @@ function showSearchResults(matches) {
     results.classList.add('open');
 }
 
+function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function highlightMatch(text, query) {
     if (!query) return text;
-    const re = new RegExp(`(${query})`, 'gi');
+    const re = new RegExp(`(${escapeRegex(query)})`, 'gi');
     return text.replace(re, '<strong style="color:var(--primary)">$1</strong>');
+}
+
+function initStoreStatus() {
+    const badge = document.getElementById('storeStatusBadge');
+    const text = document.getElementById('storeStatusText');
+    if (!badge || !text) return;
+    try {
+        const nowStr = new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', hour12: false });
+        const hour = parseInt(nowStr, 10);
+        const isOpen = hour >= 7 && hour < 21;
+        badge.classList.toggle('is-open', isOpen);
+        badge.classList.toggle('is-closed', !isOpen);
+        text.textContent = isOpen ? 'Open Now · Closes 9 PM' : 'Closed · Opens 7 AM';
+    } catch {
+        text.textContent = 'Open Daily · 7 AM – 9 PM';
+    }
 }
 
 function scrollToItem(itemId, category) {
@@ -326,6 +392,8 @@ function scrollToItem(itemId, category) {
     document.getElementById('searchInput').value = '';
 
     // Navigate to menu, select category
+    favoritesOnly = false;
+    updateFavFilterUI();
     selectCategory(category);
     document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -362,9 +430,39 @@ function selectCategory(categoryId) {
     const cat = CATEGORIES.find(c => c.id === categoryId);
     const items = getFilteredItems();
     document.getElementById('filterCount').textContent = `${items.length} items`;
-    document.getElementById('filterCatName').textContent = cat ? cat.name : 'All Items';
+    document.getElementById('filterCatName').textContent = favoritesOnly ? 'Favorites' : (cat ? cat.name : 'All Items');
 
     renderFlavorTabs();
+    renderMenu();
+}
+
+function toggleFavoritesFilter() {
+    favoritesOnly = !favoritesOnly;
+    updateFavFilterUI();
+    const cat = CATEGORIES.find(c => c.id === activeCategory);
+    document.getElementById('filterCatName').textContent = favoritesOnly ? 'Favorites' : (cat ? cat.name : 'All Items');
+    renderMenu();
+}
+
+function updateFavFilterUI() {
+    const btn = document.getElementById('favFilterBtn');
+    const count = document.getElementById('favFilterCount');
+    if (btn) btn.classList.toggle('active', favoritesOnly);
+    if (count) count.textContent = `(${favorites.length})`;
+}
+
+function toggleFavorite(itemId, event) {
+    if (event) event.stopPropagation();
+    const idx = favorites.indexOf(itemId);
+    if (idx === -1) {
+        favorites.push(itemId);
+        showToast('Saved to Favorites ♥');
+    } else {
+        favorites.splice(idx, 1);
+        showToast('Removed from Favorites');
+    }
+    writeStorage(STORAGE_KEYS.favorites, favorites);
+    updateFavFilterUI();
     renderMenu();
 }
 
@@ -375,6 +473,11 @@ function initFilterSort() {
         sortMode = sortSelect.value;
         renderMenu();
     });
+    const inlineInput = document.getElementById('menuInlineSearch');
+    inlineInput?.addEventListener('input', () => {
+        inlineMenuQuery = inlineInput.value.trim().toLowerCase();
+        renderMenu();
+    });
 }
 
 function getFilteredItems() {
@@ -382,8 +485,21 @@ function getFilteredItems() {
         ? [...MENU_ITEMS]
         : MENU_ITEMS.filter(item => item.category === activeCategory);
 
+    if (favoritesOnly) {
+        items = items.filter(item => favorites.includes(item.id));
+    }
+
     if (activeFlavor !== 'all') {
         items = items.filter(item => item.flavor === activeFlavor);
+    }
+
+    if (inlineMenuQuery) {
+        items = items.filter(item =>
+            item.name.toLowerCase().includes(inlineMenuQuery) ||
+            item.desc.toLowerCase().includes(inlineMenuQuery) ||
+            item.category.toLowerCase().includes(inlineMenuQuery) ||
+            item.flavor.toLowerCase().includes(inlineMenuQuery)
+        );
     }
 
     // Sort
@@ -467,7 +583,12 @@ function renderMenu() {
     const items = getFilteredItems();
 
     // Update filter count
-    document.getElementById('filterCount').textContent = `${items.length} items`;
+    document.getElementById('filterCount').textContent = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
+
+    if (items.length === 0) {
+        grid.innerHTML = `<div class="orders-empty" style="grid-column: 1 / -1;"><span>${favoritesOnly ? '♡' : '🧁'}</span><p>${favoritesOnly ? 'No favorite items yet — tap the heart on any item to save it here!' : 'No matching items found. Try another search or category.'}</p></div>`;
+        return;
+    }
 
     if (activeCategory !== 'all' && activeFlavor === 'all') {
         // Group by flavor sub-sections
@@ -509,16 +630,20 @@ function renderMenu() {
 }
 
 function menuCardHTML(item, i) {
+    const isFav = favorites.includes(item.id);
+    const weightHint = item.category === 'cake' ? '<span class="weight-hint">Sizes: 0.5 / 1 / 2 kg</span>' : '';
     return `
-        <div class="menu-card reveal" style="transition-delay: ${Math.min(i, 6) * 60}ms" data-id="${item.id}">
-            <div class="menu-card-img-wrap">
+        <div class="menu-card reveal" style="transition-delay: ${Math.min(i, 6) * 40}ms" data-id="${item.id}">
+            <div class="menu-card-img-wrap" onclick="openProductModal('${item.id}')" style="cursor:pointer;" title="Click for details${item.category === 'cake' ? ' & weight options' : ''}">
                 <img src="${item.image}" alt="${item.name}" class="menu-card-img" loading="lazy">
                 ${item.badge ? `<span class="menu-card-badge badge-${item.badge}">${item.badge}</span>` : ''}
                 <span class="eggless-badge">🥚 Eggless</span>
+                <button type="button" class="fav-heart-btn ${isFav ? 'active' : ''}" onclick="toggleFavorite('${item.id}', event)" aria-label="Toggle favorite">${isFav ? '♥' : '♡'}</button>
             </div>
             <div class="menu-card-body">
-                <h3 class="menu-card-name">${item.name}</h3>
+                <h3 class="menu-card-name" onclick="openProductModal('${item.id}')" style="cursor:pointer;">${item.name}</h3>
                 <p class="menu-card-desc">${item.desc}</p>
+                ${weightHint}
                 <div class="menu-card-footer">
                     <span class="menu-card-price">₹${item.price}</span>
                     <button class="add-to-cart-btn" onclick="addToCart('${item.id}')">Add to Cart</button>
@@ -531,15 +656,20 @@ function menuCardHTML(item, i) {
 // ===== RENDER SPECIALS =====
 function renderSpecials() {
     const grid = document.getElementById('specialsGrid');
+    if (!grid) return;
     grid.innerHTML = SPECIALS.map(item => `
         <div class="special-card reveal">
             <img src="${item.image}" alt="${item.name}" class="special-card-img" loading="lazy">
             <div class="special-card-body">
+                <span class="special-card-tag">${item.tag}</span>
                 <h3 class="special-card-name">${item.name}</h3>
                 <p class="special-card-desc">${item.desc}</p>
                 <div class="special-card-meta">
-                    <span class="special-card-price">₹${item.price}</span>
-                    <span class="special-card-tag">${item.tag}</span>
+                    <div class="special-price-wrap">
+                        <span class="special-card-price">₹${item.price}</span>
+                        <span class="special-card-original">₹${item.originalPrice}</span>
+                    </div>
+                    <button class="add-to-cart-btn" onclick="addSpecialToCart('${item.id}')">Add Deal</button>
                 </div>
             </div>
         </div>
@@ -556,6 +686,17 @@ function initCart() {
     close?.addEventListener('click', closeCart);
     overlay?.addEventListener('click', closeCart);
     browse?.addEventListener('click', closeCart);
+
+    const promoInput = document.getElementById('promoInput');
+    if (promoInput && activePromo) {
+        promoInput.value = activePromo;
+    }
+    promoInput?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            applyPromoCode();
+        }
+    });
 }
 
 function openCart() {
@@ -565,9 +706,13 @@ function openCart() {
 }
 
 function closeCart() {
-    document.getElementById('cartSidebar').classList.remove('open');
-    document.getElementById('cartOverlay').classList.remove('open');
+    document.getElementById('cartSidebar')?.classList.remove('open');
+    document.getElementById('cartOverlay')?.classList.remove('open');
     document.body.style.overflow = '';
+}
+
+function saveCart() {
+    writeStorage(STORAGE_KEYS.cart, cart);
 }
 
 function addToCart(itemId) {
@@ -576,12 +721,36 @@ function addToCart(itemId) {
     const existing = cart.find(c => c.id === itemId);
     if (existing) { existing.qty++; }
     else { cart.push({ ...item, qty: 1 }); }
+    saveCart();
     updateCartUI();
     showToast(`${item.name} added to cart!`);
 }
 
+function addSpecialToCart(specialId) {
+    const item = SPECIALS.find(i => i.id === specialId);
+    if (!item) return;
+    const existing = cart.find(c => c.id === specialId);
+    if (existing) { existing.qty++; }
+    else { cart.push({ id: item.id, name: item.name, image: item.image, price: item.price, qty: 1 }); }
+    saveCart();
+    updateCartUI();
+    showToast(`${item.name} added to cart! 🎉`);
+}
+
+function clearCart() {
+    cart = [];
+    activePromo = '';
+    writeStorage(STORAGE_KEYS.promo, '');
+    const promoInput = document.getElementById('promoInput');
+    if (promoInput) promoInput.value = '';
+    saveCart();
+    updateCartUI();
+    showToast('Cart cleared');
+}
+
 function removeFromCart(itemId) {
     cart = cart.filter(c => c.id !== itemId);
+    saveCart();
     updateCartUI();
 }
 
@@ -590,7 +759,84 @@ function updateQty(itemId, delta) {
     if (!item) return;
     item.qty += delta;
     if (item.qty <= 0) removeFromCart(itemId);
-    else updateCartUI();
+    else {
+        saveCart();
+        updateCartUI();
+    }
+}
+
+function computeTotals() {
+    const subtotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+    let discount = 0;
+    let appliedCode = '';
+    if (activePromo && PROMO_CODES[activePromo]) {
+        const rule = PROMO_CODES[activePromo];
+        if (subtotal >= rule.min) {
+            discount = Math.round(subtotal * rule.pct);
+            appliedCode = activePromo;
+        }
+    }
+    const taxable = Math.max(0, subtotal - discount);
+    const deliveryFee = (fulfillmentMode === 'pickup' || taxable === 0 || taxable >= 299) ? 0 : 30;
+    const gst = Math.round(taxable * 0.05);
+    const total = taxable + deliveryFee + gst;
+    return { subtotal, discount, appliedCode, deliveryFee, gst, total };
+}
+
+function applyPromoCode() {
+    const input = document.getElementById('promoInput');
+    const status = document.getElementById('promoStatus');
+    const code = (input?.value || '').trim().toUpperCase();
+    if (!code) {
+        activePromo = '';
+        writeStorage(STORAGE_KEYS.promo, '');
+        if (status) { status.textContent = ''; status.className = 'promo-status'; }
+        updateCartUI();
+        return;
+    }
+    const rule = PROMO_CODES[code];
+    const subtotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+    if (!rule) {
+        if (status) {
+            status.textContent = 'Invalid code. Try FIRST10, SWEET15, or PARTY20.';
+            status.className = 'promo-status error';
+        }
+        return;
+    }
+    if (subtotal < rule.min) {
+        if (status) {
+            status.textContent = `${code} requires orders of ₹${rule.min}+.`;
+            status.className = 'promo-status error';
+        }
+        return;
+    }
+    activePromo = code;
+    writeStorage(STORAGE_KEYS.promo, activePromo);
+    updateCartUI();
+    showToast(`Coupon ${code} applied! (${rule.label})`);
+}
+
+function buildWhatsappOrderText(orderRef = '', customer = null) {
+    const totals = computeTotals();
+    const lines = [
+        `Hi Jai Dav Dharthu Bakery! 🎂`,
+        orderRef ? `Order Ref: ${orderRef}` : `I'd like to place an order:`,
+        '',
+        ...cart.map(c => `• ${c.name} x${c.qty} — ₹${c.price * c.qty}`),
+        '',
+        `Subtotal: ₹${totals.subtotal}`,
+        totals.discount ? `Discount (${totals.appliedCode}): −₹${totals.discount}` : null,
+        `Delivery: ${totals.deliveryFee === 0 ? 'FREE' : '₹' + totals.deliveryFee}`,
+        `GST (5%): ₹${totals.gst}`,
+        `Total: ₹${totals.total}`,
+        customer ? `\nMode: ${customer.mode === 'pickup' ? 'Store Pickup (Near School Bazar, Sianj)' : 'Home Delivery'}` : null,
+        customer?.name ? `Name: ${customer.name}` : null,
+        customer?.phone ? `Phone: ${customer.phone}` : null,
+        customer?.date ? `Date/Slot: ${customer.date} (${customer.slot})` : null,
+        customer?.mode === 'delivery' && customer?.address ? `Address: ${customer.address}` : null,
+        customer?.notes ? `Notes: ${customer.notes}` : null,
+    ].filter(line => line !== null);
+    return encodeURIComponent(lines.join('\n'));
 }
 
 function updateCartUI() {
@@ -598,11 +844,18 @@ function updateCartUI() {
     const items = document.getElementById('cartItems');
     const footer = document.getElementById('cartFooter');
     const empty = document.getElementById('cartEmpty');
+    const clearBtn = document.getElementById('cartClearBtn');
     const totalEl = document.getElementById('cartTotal');
+    const discRow = document.getElementById('cartDiscountRow');
+    const discLabel = document.getElementById('cartPromoLabel');
+    const discEl = document.getElementById('cartDiscount');
+    const status = document.getElementById('promoStatus');
+    const waBtn = document.getElementById('cartWhatsappBtn');
     const count = cart.reduce((sum, c) => sum + c.qty, 0);
 
     badge.textContent = count;
     badge.classList.toggle('show', count > 0);
+    if (clearBtn) clearBtn.style.display = cart.length > 0 ? 'inline-block' : 'none';
 
     if (cart.length === 0) {
         empty.style.display = 'block';
@@ -633,8 +886,26 @@ function updateCartUI() {
         items.appendChild(el);
     });
 
-    const total = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
-    totalEl.textContent = `₹${total}`;
+    const totals = computeTotals();
+    if (totals.appliedCode) {
+        if (discRow) discRow.style.display = 'flex';
+        if (discLabel) discLabel.textContent = totals.appliedCode;
+        if (discEl) discEl.textContent = `−₹${totals.discount}`;
+        if (status) {
+            status.textContent = `Applied ${totals.appliedCode}: saving ₹${totals.discount}`;
+            status.className = 'promo-status success';
+        }
+    } else {
+        if (discRow) discRow.style.display = 'none';
+        if (status && !activePromo) {
+            status.textContent = '';
+            status.className = 'promo-status';
+        }
+    }
+    totalEl.textContent = `₹${Math.max(0, totals.subtotal - totals.discount)}`;
+    if (waBtn) {
+        waBtn.href = `https://wa.me/918988221818?text=${buildWhatsappOrderText()}`;
+    }
 }
 
 // ===== CAKE BUILDER =====
@@ -729,6 +1000,7 @@ function initCakeBuilder() {
             price,
             qty: 1
         });
+        saveCart();
         updateCartUI();
         showToast('Custom cake added to cart! 🎂');
         openCart();
@@ -903,6 +1175,77 @@ function openPaymentFromNav(e) {
     setTimeout(() => openPaymentGateway(), 300);
 }
 
+function initOrderDateDefault() {
+    const dateInput = document.getElementById('orderDate');
+    if (!dateInput) return;
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+    dateInput.value = today;
+}
+
+function setFulfillmentMode(mode) {
+    fulfillmentMode = mode;
+    document.querySelectorAll('.fulfill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+    });
+    const addr = document.getElementById('custAddress');
+    if (addr) addr.style.display = mode === 'delivery' ? 'block' : 'none';
+    refreshCheckoutTotals();
+}
+
+function refreshCheckoutTotals() {
+    const totals = computeTotals();
+    paymentTotal = totals.total;
+    const subEl = document.getElementById('summarySubtotal');
+    const discRow = document.getElementById('summaryDiscountRow');
+    const discLabel = document.getElementById('summaryPromoLabel');
+    const discEl = document.getElementById('summaryDiscount');
+    const delEl = document.getElementById('summaryDeliveryFee');
+    const gstEl = document.getElementById('summaryGst');
+    const totEl = document.getElementById('summaryTotal');
+    const noteTitle = document.getElementById('deliveryNoteTitle');
+    const noteText = document.getElementById('deliveryNoteText');
+
+    if (subEl) subEl.textContent = `₹${totals.subtotal}`;
+    if (totals.appliedCode) {
+        if (discRow) discRow.style.display = 'flex';
+        if (discLabel) discLabel.textContent = totals.appliedCode;
+        if (discEl) discEl.textContent = `−₹${totals.discount}`;
+    } else if (discRow) {
+        discRow.style.display = 'none';
+    }
+    if (delEl) {
+        delEl.textContent = totals.deliveryFee === 0 ? 'FREE' : `₹${totals.deliveryFee}`;
+        delEl.className = totals.deliveryFee === 0 ? 'free-tag' : '';
+    }
+    if (gstEl) gstEl.textContent = `₹${totals.gst}`;
+    if (totEl) totEl.textContent = `₹${totals.total}`;
+    if (noteTitle && noteText) {
+        if (fulfillmentMode === 'pickup') {
+            noteTitle.textContent = 'Store Pickup (Free)';
+            noteText.textContent = 'Near School Bazar, Sianj — ready in 30–60 mins';
+        } else if (totals.deliveryFee === 0) {
+            noteTitle.textContent = 'Free Delivery Unlocked';
+            noteText.textContent = 'Your order qualifies for free delivery in Sianj';
+        } else {
+            noteTitle.textContent = '₹30 Delivery Fee';
+            noteText.textContent = `Add ₹${Math.max(0, 299 - (totals.subtotal - totals.discount))} more for Free Delivery`;
+        }
+    }
+}
+
+function getCheckoutCustomer() {
+    return {
+        mode: fulfillmentMode,
+        name: (document.getElementById('custName')?.value || '').trim(),
+        phone: (document.getElementById('custPhone')?.value || '').trim(),
+        date: document.getElementById('orderDate')?.value || '',
+        slot: document.getElementById('orderSlot')?.value || '',
+        address: (document.getElementById('custAddress')?.value || '').trim(),
+        notes: (document.getElementById('orderNotes')?.value || '').trim(),
+    };
+}
+
 function openPaymentGateway() {
     if (cart.length === 0) {
         showToast('Your cart is empty! Add items first 🛒');
@@ -922,13 +1265,8 @@ function openPaymentGateway() {
         </div>
     `).join('');
 
-    const subtotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
-    const gst = Math.round(subtotal * 0.05);
-    paymentTotal = subtotal + gst;
-
-    document.getElementById('summarySubtotal').textContent = `₹${subtotal}`;
-    document.getElementById('summaryGst').textContent = `₹${gst}`;
-    document.getElementById('summaryTotal').textContent = `₹${paymentTotal}`;
+    setFulfillmentMode(fulfillmentMode);
+    refreshCheckoutTotals();
 
     // Reset state
     selectedPaymentMethod = null;
@@ -1045,28 +1383,167 @@ function processPayment() {
 
     // Simulate payment processing
     setTimeout(() => {
-        // Generate transaction details
-        const txnId = 'TXN-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
+        const orderId = 'JDD-' + Date.now().toString(36).toUpperCase().slice(-5) + Math.random().toString(36).slice(2, 4).toUpperCase();
         const methodNames = { gpay: 'Google Pay', paytm: 'Paytm', phonepe: 'PhonePe', bhim: 'BHIM UPI' };
         const now = new Date();
         const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) +
             ' at ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        const customer = getCheckoutCustomer();
+        const totals = computeTotals();
 
-        document.getElementById('successAmount').textContent = `₹${paymentTotal}`;
-        document.getElementById('txnId').textContent = txnId;
+        document.getElementById('successAmount').textContent = `₹${totals.total}`;
+        document.getElementById('txnId').textContent = orderId;
         document.getElementById('txnMethod').textContent = methodNames[selectedPaymentMethod] || 'UPI';
         document.getElementById('txnDate').textContent = dateStr;
 
+        const waBtn = document.getElementById('successWhatsappBtn');
+        if (waBtn) {
+            waBtn.href = `https://wa.me/918988221818?text=${buildWhatsappOrderText(orderId, customer)}`;
+        }
+
+        // Save to order history
+        orderHistory.unshift({
+            id: orderId,
+            date: dateStr,
+            method: methodNames[selectedPaymentMethod] || 'UPI',
+            total: totals.total,
+            discount: totals.discount,
+            promo: totals.appliedCode,
+            customer,
+            items: cart.map(c => ({ name: c.name, qty: c.qty, price: c.price })),
+            status: 'Baking Fresh',
+        });
+        orderHistory = orderHistory.slice(0, 15);
+        writeStorage(STORAGE_KEYS.orders, orderHistory);
+
         goToPayStep(4);
-    }, 2500);
+    }, 900);
 }
 
 function closePaymentAndReset() {
     closePayment();
-    // Clear cart
     cart = [];
+    activePromo = '';
+    writeStorage(STORAGE_KEYS.promo, '');
+    const promoInput = document.getElementById('promoInput');
+    if (promoInput) promoInput.value = '';
+    saveCart();
     updateCartUI();
-    showToast('Order placed successfully! Thank you 🎂');
+    showToast('Order saved in My Orders! Thank you 🎂');
+}
+
+// ===== PRODUCT QUICK-VIEW & WEIGHT SELECTOR =====
+let pvItem = null;
+let pvWeightMult = 1;
+let pvWeightLabel = '1 kg';
+
+function openProductModal(itemId) {
+    const item = MENU_ITEMS.find(i => i.id === itemId);
+    if (!item) return;
+    pvItem = item;
+    pvWeightMult = 1;
+    pvWeightLabel = '1 kg';
+
+    document.getElementById('pvImg').src = item.image;
+    document.getElementById('pvImg').alt = item.name;
+    document.getElementById('pvTitle').textContent = item.name;
+    document.getElementById('pvDesc').textContent = item.desc;
+    document.getElementById('pvTag').textContent = `🥚 100% Eggless · ${item.flavor}`;
+
+    const weightWrap = document.getElementById('pvWeightWrap');
+    if (item.category === 'cake') {
+        weightWrap.style.display = 'block';
+        document.querySelectorAll('.pv-w-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.label === '1 kg');
+            b.onclick = () => {
+                document.querySelectorAll('.pv-w-btn').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                pvWeightMult = parseFloat(b.dataset.mult);
+                pvWeightLabel = b.dataset.label;
+                updatePvPrice();
+            };
+        });
+    } else {
+        weightWrap.style.display = 'none';
+    }
+
+    updatePvPrice();
+    document.getElementById('pvAddBtn').onclick = () => {
+        if (!pvItem) return;
+        const isCake = pvItem.category === 'cake';
+        const price = isCake ? Math.round((pvItem.price * pvWeightMult) / 10) * 10 : pvItem.price;
+        const id = isCake && pvWeightLabel !== '1 kg' ? `${pvItem.id}-${pvWeightLabel}` : pvItem.id;
+        const name = isCake ? `${pvItem.name} (${pvWeightLabel})` : pvItem.name;
+        const existing = cart.find(c => c.id === id);
+        if (existing) existing.qty++;
+        else cart.push({ id, name, image: pvItem.image, price, qty: 1 });
+        saveCart();
+        updateCartUI();
+        closeProductModal();
+        showToast(`${name} added to cart!`);
+    };
+
+    document.getElementById('productOverlay').classList.add('open');
+    document.getElementById('productModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function updatePvPrice() {
+    if (!pvItem) return;
+    const isCake = pvItem.category === 'cake';
+    const price = isCake ? Math.round((pvItem.price * pvWeightMult) / 10) * 10 : pvItem.price;
+    document.getElementById('pvPrice').textContent = `₹${price}`;
+    const servesEl = document.getElementById('pvServes');
+    if (servesEl) {
+        const servesMap = { '0.5 kg': 'Serves approx. 4–5 guests', '1 kg': 'Serves approx. 8–10 guests', '2 kg': 'Serves approx. 16–20 guests' };
+        servesEl.textContent = servesMap[pvWeightLabel] || '';
+    }
+}
+
+function closeProductModal() {
+    document.getElementById('productOverlay')?.classList.remove('open');
+    document.getElementById('productModal')?.classList.remove('open');
+    document.body.style.overflow = '';
+}
+
+// ===== MY ORDERS & TRACKER MODAL =====
+function openOrdersModal(e) {
+    if (e) e.preventDefault();
+    const body = document.getElementById('ordersListBody');
+    if (body) {
+        if (orderHistory.length === 0) {
+            body.innerHTML = `<div class="orders-empty"><span>📦</span><p>No orders yet. Add items to your cart and place an order to track it here!</p></div>`;
+        } else {
+            body.innerHTML = orderHistory.map(o => `
+                <div class="order-history-card">
+                    <div class="oh-top">
+                        <strong>${o.id}</strong>
+                        <span class="txn-status-badge">${o.status}</span>
+                    </div>
+                    <div class="oh-meta">${o.date} · ${o.method} · ${o.customer?.mode === 'pickup' ? 'Store Pickup' : 'Home Delivery'}</div>
+                    <ul class="oh-items">
+                        ${o.items.map(i => `<li><span>${i.name} × ${i.qty}</span><span>₹${i.price * i.qty}</span></li>`).join('')}
+                    </ul>
+                    <div class="tracker-stepper compact">
+                        <div class="tracker-step done"><span>1</span>Received</div>
+                        <div class="tracker-step active"><span>2</span>Baking</div>
+                        <div class="tracker-step"><span>3</span>Packed</div>
+                        <div class="tracker-step"><span>4</span>Ready</div>
+                    </div>
+                    <div class="oh-total">Total: <strong>₹${o.total}</strong>${o.promo ? ` <em>(${o.promo} −₹${o.discount})</em>` : ''}</div>
+                </div>
+            `).join('');
+        }
+    }
+    document.getElementById('ordersOverlay').classList.add('open');
+    document.getElementById('ordersModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeOrdersModal() {
+    document.getElementById('ordersOverlay')?.classList.remove('open');
+    document.getElementById('ordersModal')?.classList.remove('open');
+    document.body.style.overflow = '';
 }
 
 // Initialize PIN inputs on DOM ready
